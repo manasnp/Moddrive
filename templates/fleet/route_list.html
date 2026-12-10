@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Driving Routes | ModDrive{% endblock %}
+
+{% block content %}
+<section class="featured-section">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <h1>Driving Routes</h1>
+                <p>Explore curated Texas drives and find a compatible vehicle.</p>
+            </div>
+
+            <a href="{% url 'fleet:fleet_list' %}" class="button">
+                Browse the Fleet
+            </a>
+        </div>
+
+        <div class="vehicle-grid">
+            {% for route in routes %}
+                <article class="vehicle-card">
+                    <div class="vehicle-image">
+                        {% if route.image_url %}
+                            <img src="{{ route.image_url }}" alt="" loading="lazy">
+                        {% else %}
+                            <div class="image-placeholder">
+                                No route image available
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="vehicle-card-content">
+                        <p class="vehicle-type">{{ route.location }}</p>
+                        <h2>{{ route.name }}</h2>
+
+                        <p>
+                            {{ route.distance_miles }} miles
+                            &middot;
+                            About {{ route.estimated_hours }} hours
+                        </p>
+
+                        <p>{{ route.description|linebreaksbr }}</p>
+
+                        {% if route.additional_price %}
+                            <p><strong>Route add-on:</strong> ${{ route.additional_price|floatformat:2 }}</p>
+                        {% else %}
+                            <p><strong>Route add-on:</strong> No additional charge</p>
+                        {% endif %}
+
+                        <h3>Compatible vehicles</h3>
+
+                        <ul>
+                            {% for vehicle in route.vehicles.all %}
+                                <li>
+                                    <a href="{% url 'fleet:vehicle_detail' vehicle.id %}">
+                                        {{ vehicle }}
+                                    </a>
+                                </li>
+                            {% empty %}
+                                <li>No vehicles have been assigned to this route yet.</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-state">
+                    <h2>No driving routes yet</h2>
+                    <p>You can still browse the fleet and book a vehicle without a route.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

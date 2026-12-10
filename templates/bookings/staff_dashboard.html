@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Booking Staff Dashboard | ModDrive{% endblock %}
+
+{% block content %}
+<section class="my-bookings-page">
+    <div class="container">
+        <header class="my-bookings-heading">
+            <div>
+                <h1>Booking Staff Dashboard</h1>
+                <p>Review rental requests and track booking decisions.</p>
+            </div>
+        </header>
+
+        <dl class="booking-list-details">
+            <div>
+                <dt>Pending</dt>
+                <dd>{{ pending_count }}</dd>
+            </div>
+            <div>
+                <dt>Approved</dt>
+                <dd>{{ approved_count }}</dd>
+            </div>
+            <div>
+                <dt>Denied</dt>
+                <dd>{{ denied_count }}</dd>
+            </div>
+        </dl>
+
+        <h2>Booking requests</h2>
+
+        <div class="booking-list">
+            {% for booking in bookings %}
+                <article class="booking-list-information">
+                    <header class="booking-card-heading">
+                        <div>
+                            <p class="booking-number">Booking #{{ booking.id }}</p>
+                            <h3>{{ booking.vehicle }}</h3>
+                        </div>
+                        <span class="booking-status status-{{ booking.status }}">
+                            {{ booking.get_status_display }}
+                        </span>
+                    </header>
+
+                    <div class="booking-list-details">
+                        <div>
+                            <span>Customer</span>
+                            <strong>{{ booking.customer.get_full_name|default:booking.customer.username }}</strong>
+                        </div>
+                        <div>
+                            <span>Rental dates</span>
+                            <strong>{{ booking.start_date|date:"M j, Y" }} – {{ booking.end_date|date:"M j, Y" }}</strong>
+                        </div>
+                        <div>
+                            <span>Route</span>
+                            <strong>{{ booking.route.name|default:"No route selected" }}</strong>
+                        </div>
+                        <div>
+                            <span>Total</span>
+                            <strong>${{ booking.total_price|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+
+                    {% if booking.customer_notes %}
+                        <p class="booking-list-notes">
+                            <strong>Customer notes:</strong> {{ booking.customer_notes }}
+                        </p>
+                    {% endif %}
+
+                    {% if booking.status == "pending" or booking.status == "approved" or booking.status == "denied" %}
+                        <div class="booking-list-actions">
+                            <a class="button" href="{% url 'bookings:review_booking' booking.id %}">
+                                Review Booking #{{ booking.id }}
+                            </a>
+                        </div>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <div class="empty-bookings">
+                    <p>No booking requests yet.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

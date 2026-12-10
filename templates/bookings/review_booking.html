@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Review Booking #{{ booking.id }} | ModDrive{% endblock %}
+
+{% block content %}
+<section class="create-booking-section">
+    <div class="container">
+        <header class="booking-page-heading">
+            <h1>Review Booking #{{ booking.id }}</h1>
+            <p>Update the status of this rental request.</p>
+        </header>
+
+        <div class="create-booking-layout">
+            <article class="selected-vehicle-card">
+                {% if booking.vehicle.image_url %}
+                    <img src="{{ booking.vehicle.image_url }}" alt="{{ booking.vehicle }}">
+                {% endif %}
+
+                <div class="selected-vehicle-information">
+                    <h2>{{ booking.vehicle }}</h2>
+                    <dl>
+                        <dt>Customer</dt>
+                        <dd>{{ booking.customer.get_full_name|default:booking.customer.username }}</dd>
+
+                        <dt>Rental dates</dt>
+                        <dd>{{ booking.start_date|date:"M j, Y" }} – {{ booking.end_date|date:"M j, Y" }}</dd>
+
+                        <dt>Driving route</dt>
+                        <dd>{{ booking.route.name|default:"No route selected" }}</dd>
+
+                        <dt>Total</dt>
+                        <dd>${{ booking.total_price|floatformat:2 }}</dd>
+
+                        <dt>Current status</dt>
+                        <dd>{{ booking.get_status_display }}</dd>
+
+                        {% if booking.customer_notes %}
+                            <dt>Customer notes</dt>
+                            <dd>{{ booking.customer_notes|linebreaksbr }}</dd>
+                        {% endif %}
+                    </dl>
+                </div>
+            </article>
+
+            <form method="post" class="create-booking-form">
+                {% csrf_token %}
+
+                <h2>Booking decision</h2>
+
+                {% if form.non_field_errors %}
+                    <div class="form-error-box" role="alert">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="form-group">
+                    {{ form.status.label_tag }}
+                    {{ form.status }}
+
+                    {% for error in form.status.errors %}
+                        <p class="field-error" role="alert">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div class="booking-form-actions">
+                    <a class="button secondary-button" href="{% url 'bookings:staff_dashboard' %}">
+                        Back to Dashboard
+                    </a>
+                    <button class="button" type="submit">Save Status</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
